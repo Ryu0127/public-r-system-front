@@ -50,12 +50,19 @@ export const API_ENDPOINTS = {
 
 /**
  * APIリクエストヘッダーを取得
+ * - ログイン済み（localStorage に token がある）場合は Bearer トークンを付与する
+ *   （管理APIの更新系 POST/PUT/DELETE はトークン認証必須）
  */
 export const getApiHeaders = (): HeadersInit => {
-  return {
+  const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
-    // 認証が必要な場合はここにトークンを追加
-    // 'Authorization': `Bearer ${getAuthToken()}`,
   };
+
+  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  return headers;
 };
